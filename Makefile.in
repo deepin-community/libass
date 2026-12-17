@@ -91,21 +91,47 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-noinst_PROGRAMS = $(am__EXEEXT_1) $(am__EXEEXT_2) $(am__EXEEXT_3) \
-	$(am__EXEEXT_4)
-@FONTCONFIG_TRUE@am__append_1 = $(SRC_FONTCONFIG)
-@DIRECTWRITE_TRUE@am__append_2 = $(SRC_DIRECTWRITE)
-@CORETEXT_TRUE@am__append_3 = $(SRC_CORETEXT)
-@ASM_TRUE@@X86_TRUE@am__append_4 = $(SRC_X86)
-@ENABLE_TEST_TRUE@am__append_5 = test/test
-@ENABLE_PROFILE_TRUE@am__append_6 = profile/profile
-@ENABLE_COMPARE_TRUE@am__append_7 = compare/compare
-@ENABLE_FUZZ_TRUE@am__append_8 = fuzz/fuzz
+noinst_PROGRAMS = $(am__EXEEXT_2) $(am__EXEEXT_3) $(am__EXEEXT_4) \
+	$(am__EXEEXT_5)
+check_PROGRAMS = $(am__EXEEXT_1)
+@ASM_TRUE@@X86_TRUE@am__append_1 = \
+@ASM_TRUE@@X86_TRUE@    libass/x86/rasterizer.asm \
+@ASM_TRUE@@X86_TRUE@    libass/x86/blend_bitmaps.asm \
+@ASM_TRUE@@X86_TRUE@    libass/x86/be_blur.asm \
+@ASM_TRUE@@X86_TRUE@    libass/x86/blur.asm \
+@ASM_TRUE@@X86_TRUE@    libass/x86/cpuid.h libass/x86/cpuid.asm
+
+@AARCH64_TRUE@@ASM_TRUE@am__append_2 = \
+@AARCH64_TRUE@@ASM_TRUE@    libass/aarch64/rasterizer.S \
+@AARCH64_TRUE@@ASM_TRUE@    libass/aarch64/blend_bitmaps.S \
+@AARCH64_TRUE@@ASM_TRUE@    libass/aarch64/be_blur.S \
+@AARCH64_TRUE@@ASM_TRUE@    libass/aarch64/blur.S \
+@AARCH64_TRUE@@ASM_TRUE@    libass/aarch64/asm.S
+
+@FONTCONFIG_TRUE@am__append_3 = libass/ass_fontconfig.h libass/ass_fontconfig.c
+@DIRECTWRITE_TRUE@am__append_4 = \
+@DIRECTWRITE_TRUE@    libass/dwrite_c.h \
+@DIRECTWRITE_TRUE@    libass/ass_directwrite_info_template.h \
+@DIRECTWRITE_TRUE@    libass/ass_directwrite.h libass/ass_directwrite.c
+
+@CORETEXT_TRUE@am__append_5 = libass/ass_coretext.h libass/ass_coretext.c
+@ENABLE_TEST_TRUE@am__append_6 = test/test
+@ENABLE_PROFILE_TRUE@am__append_7 = profile/profile
+@ENABLE_COMPARE_TRUE@am__append_8 = compare/compare
+@ENABLE_FUZZ_TRUE@am__append_9 = fuzz/fuzz
+@ENABLE_CHECKASM_TRUE@am__append_10 = checkasm/checkasm
+@ENABLE_CHECKASM_TRUE@am__append_11 = checkasm/checkasm$(EXEEXT)
+@X86_TRUE@am__append_12 = checkasm/x86/checkasm.asm
+@AARCH64_TRUE@am__append_13 = checkasm/arm/checkasm_64.S
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
-am__aclocal_m4_deps = $(top_srcdir)/m4/libtool.m4 \
-	$(top_srcdir)/m4/ltoptions.m4 $(top_srcdir)/m4/ltsugar.m4 \
-	$(top_srcdir)/m4/ltversion.m4 $(top_srcdir)/m4/lt~obsolete.m4 \
+am__aclocal_m4_deps = $(top_srcdir)/m4/ax_append_compile_flags.m4 \
+	$(top_srcdir)/m4/ax_append_flag.m4 \
+	$(top_srcdir)/m4/ax_check_compile_flag.m4 \
+	$(top_srcdir)/m4/ax_require_defined.m4 \
+	$(top_srcdir)/m4/libtool.m4 $(top_srcdir)/m4/ltoptions.m4 \
+	$(top_srcdir)/m4/ltsugar.m4 $(top_srcdir)/m4/ltversion.m4 \
+	$(top_srcdir)/m4/lt~obsolete.m4 $(top_srcdir)/RELEASEVERSION \
 	$(top_srcdir)/configure.ac
 am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
@@ -118,10 +144,11 @@ mkinstalldirs = $(install_sh) -d
 CONFIG_HEADER = config.h
 CONFIG_CLEAN_FILES = libass.pc
 CONFIG_CLEAN_VPATH_FILES =
-@ENABLE_TEST_TRUE@am__EXEEXT_1 = test/test$(EXEEXT)
-@ENABLE_PROFILE_TRUE@am__EXEEXT_2 = profile/profile$(EXEEXT)
-@ENABLE_COMPARE_TRUE@am__EXEEXT_3 = compare/compare$(EXEEXT)
-@ENABLE_FUZZ_TRUE@am__EXEEXT_4 = fuzz/fuzz$(EXEEXT)
+@ENABLE_CHECKASM_TRUE@am__EXEEXT_1 = checkasm/checkasm$(EXEEXT)
+@ENABLE_TEST_TRUE@am__EXEEXT_2 = test/test$(EXEEXT)
+@ENABLE_PROFILE_TRUE@am__EXEEXT_3 = profile/profile$(EXEEXT)
+@ENABLE_COMPARE_TRUE@am__EXEEXT_4 = compare/compare$(EXEEXT)
+@ENABLE_FUZZ_TRUE@am__EXEEXT_5 = fuzz/fuzz$(EXEEXT)
 PROGRAMS = $(noinst_PROGRAMS)
 am__vpath_adj_setup = srcdirstrip=`echo "$(srcdir)" | sed 's|.|.|g'`;
 am__vpath_adj = case $$p in \
@@ -152,52 +179,9 @@ am__uninstall_files_from_dir = { \
   }
 am__installdirs = "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgconfigdir)" \
 	"$(DESTDIR)$(assheadersdir)"
-LTLIBRARIES = $(lib_LTLIBRARIES)
-libass_libass_la_LIBADD =
-am__libass_libass_la_SOURCES_DIST = libass/ass.h libass/ass.c \
-	libass/ass_bitmap.c libass/ass_bitmap.h libass/ass_blur.c \
-	libass/ass_cache.c libass/ass_cache.h \
-	libass/ass_cache_template.h libass/ass_compat.h \
-	libass/ass_drawing.c libass/ass_drawing.h \
-	libass/ass_filesystem.c libass/ass_filesystem.h \
-	libass/ass_font.c libass/ass_font.h libass/ass_fontselect.c \
-	libass/ass_fontselect.h libass/ass_func_template.h \
-	libass/ass_library.c libass/ass_library.h libass/ass_outline.c \
-	libass/ass_outline.h libass/ass_parse.c libass/ass_parse.h \
-	libass/ass_priv.h libass/ass_rasterizer.c \
-	libass/ass_rasterizer_c.c libass/ass_rasterizer.h \
-	libass/ass_render_api.c libass/ass_render.c \
-	libass/ass_render.h libass/ass_shaper.c libass/ass_shaper.h \
-	libass/ass_string.c libass/ass_string.h libass/ass_strtod.c \
-	libass/ass_types.h libass/ass_utils.c libass/ass_utils.h \
-	libass/wyhash.h libass/ass_fontconfig.c \
-	libass/ass_fontconfig.h libass/ass_directwrite.c \
-	libass/ass_directwrite.h \
-	libass/ass_directwrite_info_template.h libass/dwrite_c.h \
-	libass/ass_coretext.c libass/ass_coretext.h \
-	libass/x86/rasterizer.asm libass/x86/blend_bitmaps.asm \
-	libass/x86/be_blur.asm libass/x86/blur.asm \
-	libass/x86/cpuid.asm libass/x86/cpuid.h
-am__dirstamp = $(am__leading_dot)dirstamp
-am__objects_1 = libass/ass_fontconfig.lo
-@FONTCONFIG_TRUE@am__objects_2 = $(am__objects_1)
-am__objects_3 = libass/ass_directwrite.lo
-@DIRECTWRITE_TRUE@am__objects_4 = $(am__objects_3)
-am__objects_5 = libass/ass_coretext.lo
-@CORETEXT_TRUE@am__objects_6 = $(am__objects_5)
-am__objects_7 = libass/x86/rasterizer.lo libass/x86/blend_bitmaps.lo \
-	libass/x86/be_blur.lo libass/x86/blur.lo libass/x86/cpuid.lo
-@ASM_TRUE@@X86_TRUE@am__objects_8 = $(am__objects_7)
-am_libass_libass_la_OBJECTS = libass/ass.lo libass/ass_bitmap.lo \
-	libass/ass_blur.lo libass/ass_cache.lo libass/ass_drawing.lo \
-	libass/ass_filesystem.lo libass/ass_font.lo \
-	libass/ass_fontselect.lo libass/ass_library.lo \
-	libass/ass_outline.lo libass/ass_parse.lo \
-	libass/ass_rasterizer.lo libass/ass_rasterizer_c.lo \
-	libass/ass_render_api.lo libass/ass_render.lo \
-	libass/ass_shaper.lo libass/ass_string.lo libass/ass_strtod.lo \
-	libass/ass_utils.lo $(am__objects_2) $(am__objects_4) \
-	$(am__objects_6) $(am__objects_8)
+LTLIBRARIES = $(lib_LTLIBRARIES) $(noinst_LTLIBRARIES)
+libass_libass_la_DEPENDENCIES = libass/libass_internal.la
+am_libass_libass_la_OBJECTS =
 libass_libass_la_OBJECTS = $(am_libass_libass_la_OBJECTS)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
@@ -207,8 +191,85 @@ libass_libass_la_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
 	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
 	$(AM_CFLAGS) $(CFLAGS) $(libass_libass_la_LDFLAGS) $(LDFLAGS) \
 	-o $@
-am_compare_compare_OBJECTS = compare/compare-image.$(OBJEXT) \
-	compare/compare-compare.$(OBJEXT)
+am__dirstamp = $(am__leading_dot)dirstamp
+libass_libass_internal_la_LIBADD =
+am__libass_libass_internal_la_SOURCES_DIST = libass/ass_utils.h \
+	libass/ass_utils.c libass/ass_string.h libass/ass_string.c \
+	libass/ass_compat.h libass/ass_strtod.c \
+	libass/ass_filesystem.h libass/ass_filesystem.c \
+	libass/ass_types.h libass/ass.h libass/ass_priv.h libass/ass.c \
+	libass/ass_library.h libass/ass_library.c \
+	libass/ass_cache_template.h libass/ass_cache.h \
+	libass/ass_cache.c libass/ass_font.h libass/ass_font.c \
+	libass/ass_fontselect.h libass/ass_fontselect.c \
+	libass/ass_parse.h libass/ass_parse.c libass/ass_shaper.h \
+	libass/ass_shaper.c libass/ass_outline.h libass/ass_outline.c \
+	libass/ass_drawing.h libass/ass_drawing.c libass/ass_bitmap.h \
+	libass/ass_bitmap.c libass/ass_blur.c libass/ass_rasterizer.h \
+	libass/ass_rasterizer.c libass/ass_render.h \
+	libass/ass_render.c libass/ass_render_api.c \
+	libass/ass_bitmap_engine.h libass/ass_bitmap_engine.c \
+	libass/c/rasterizer_template.h libass/c/c_rasterizer.c \
+	libass/c/c_blend_bitmaps.c libass/c/c_be_blur.c \
+	libass/c/blur_template.h libass/c/c_blur.c libass/wyhash.h \
+	libass/x86/rasterizer.asm libass/x86/blend_bitmaps.asm \
+	libass/x86/be_blur.asm libass/x86/blur.asm libass/x86/cpuid.h \
+	libass/x86/cpuid.asm libass/aarch64/rasterizer.S \
+	libass/aarch64/blend_bitmaps.S libass/aarch64/be_blur.S \
+	libass/aarch64/blur.S libass/aarch64/asm.S \
+	libass/ass_fontconfig.h libass/ass_fontconfig.c \
+	libass/dwrite_c.h libass/ass_directwrite_info_template.h \
+	libass/ass_directwrite.h libass/ass_directwrite.c \
+	libass/ass_coretext.h libass/ass_coretext.c
+@ASM_TRUE@@X86_TRUE@am__objects_1 = libass/x86/rasterizer.lo \
+@ASM_TRUE@@X86_TRUE@	libass/x86/blend_bitmaps.lo \
+@ASM_TRUE@@X86_TRUE@	libass/x86/be_blur.lo libass/x86/blur.lo \
+@ASM_TRUE@@X86_TRUE@	libass/x86/cpuid.lo
+@AARCH64_TRUE@@ASM_TRUE@am__objects_2 = libass/aarch64/rasterizer.lo \
+@AARCH64_TRUE@@ASM_TRUE@	libass/aarch64/blend_bitmaps.lo \
+@AARCH64_TRUE@@ASM_TRUE@	libass/aarch64/be_blur.lo \
+@AARCH64_TRUE@@ASM_TRUE@	libass/aarch64/blur.lo \
+@AARCH64_TRUE@@ASM_TRUE@	libass/aarch64/asm.lo
+@FONTCONFIG_TRUE@am__objects_3 = libass/ass_fontconfig.lo
+@DIRECTWRITE_TRUE@am__objects_4 = libass/ass_directwrite.lo
+@CORETEXT_TRUE@am__objects_5 = libass/ass_coretext.lo
+am_libass_libass_internal_la_OBJECTS = libass/ass_utils.lo \
+	libass/ass_string.lo libass/ass_strtod.lo \
+	libass/ass_filesystem.lo libass/ass.lo libass/ass_library.lo \
+	libass/ass_cache.lo libass/ass_font.lo \
+	libass/ass_fontselect.lo libass/ass_parse.lo \
+	libass/ass_shaper.lo libass/ass_outline.lo \
+	libass/ass_drawing.lo libass/ass_bitmap.lo libass/ass_blur.lo \
+	libass/ass_rasterizer.lo libass/ass_render.lo \
+	libass/ass_render_api.lo libass/ass_bitmap_engine.lo \
+	libass/c/c_rasterizer.lo libass/c/c_blend_bitmaps.lo \
+	libass/c/c_be_blur.lo libass/c/c_blur.lo $(am__objects_1) \
+	$(am__objects_2) $(am__objects_3) $(am__objects_4) \
+	$(am__objects_5)
+libass_libass_internal_la_OBJECTS =  \
+	$(am_libass_libass_internal_la_OBJECTS)
+am__checkasm_checkasm_SOURCES_DIST = checkasm/rasterizer.c \
+	checkasm/blend_bitmaps.c checkasm/be_blur.c checkasm/blur.c \
+	checkasm/checkasm.h checkasm/checkasm.c \
+	libass/ass_rasterizer.h libass/ass_utils.h \
+	checkasm/x86/checkasm.asm checkasm/arm/checkasm_64.S
+@X86_TRUE@am__objects_6 = checkasm/x86/checkasm.$(OBJEXT)
+@AARCH64_TRUE@am__objects_7 =  \
+@AARCH64_TRUE@	checkasm/arm/checkasm-checkasm_64.$(OBJEXT)
+am_checkasm_checkasm_OBJECTS = checkasm/checkasm-rasterizer.$(OBJEXT) \
+	checkasm/checkasm-blend_bitmaps.$(OBJEXT) \
+	checkasm/checkasm-be_blur.$(OBJEXT) \
+	checkasm/checkasm-blur.$(OBJEXT) \
+	checkasm/checkasm-checkasm.$(OBJEXT) $(am__objects_6) \
+	$(am__objects_7)
+checkasm_checkasm_OBJECTS = $(am_checkasm_checkasm_OBJECTS)
+checkasm_checkasm_DEPENDENCIES = libass/libass_internal.la
+checkasm_checkasm_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
+	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
+	$(AM_CFLAGS) $(CFLAGS) $(checkasm_checkasm_LDFLAGS) $(LDFLAGS) \
+	-o $@
+am_compare_compare_OBJECTS = compare/image.$(OBJEXT) \
+	compare/compare.$(OBJEXT)
 compare_compare_OBJECTS = $(am_compare_compare_OBJECTS)
 compare_compare_DEPENDENCIES = libass/libass.la
 compare_compare_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
@@ -221,14 +282,14 @@ fuzz_fuzz_DEPENDENCIES = libass/libass.la
 fuzz_fuzz_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
 	$(fuzz_fuzz_LDFLAGS) $(LDFLAGS) -o $@
-am_profile_profile_OBJECTS = profile/profile-profile.$(OBJEXT)
+am_profile_profile_OBJECTS = profile/profile.$(OBJEXT)
 profile_profile_OBJECTS = $(am_profile_profile_OBJECTS)
 profile_profile_DEPENDENCIES = libass/libass.la
 profile_profile_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC \
 	$(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=link $(CCLD) \
 	$(AM_CFLAGS) $(CFLAGS) $(profile_profile_LDFLAGS) $(LDFLAGS) \
 	-o $@
-am_test_test_OBJECTS = test/test-test.$(OBJEXT)
+am_test_test_OBJECTS = test/test.$(OBJEXT)
 test_test_OBJECTS = $(am_test_test_OBJECTS)
 test_test_DEPENDENCIES = libass/libass.la
 test_test_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
@@ -249,9 +310,16 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = compare/$(DEPDIR)/compare-compare.Po \
-	compare/$(DEPDIR)/compare-image.Po fuzz/$(DEPDIR)/fuzz-fuzz.Po \
-	libass/$(DEPDIR)/ass.Plo libass/$(DEPDIR)/ass_bitmap.Plo \
+am__depfiles_remade = checkasm/$(DEPDIR)/checkasm-be_blur.Po \
+	checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Po \
+	checkasm/$(DEPDIR)/checkasm-blur.Po \
+	checkasm/$(DEPDIR)/checkasm-checkasm.Po \
+	checkasm/$(DEPDIR)/checkasm-rasterizer.Po \
+	checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Po \
+	compare/$(DEPDIR)/compare.Po compare/$(DEPDIR)/image.Po \
+	fuzz/$(DEPDIR)/fuzz-fuzz.Po libass/$(DEPDIR)/ass.Plo \
+	libass/$(DEPDIR)/ass_bitmap.Plo \
+	libass/$(DEPDIR)/ass_bitmap_engine.Plo \
 	libass/$(DEPDIR)/ass_blur.Plo libass/$(DEPDIR)/ass_cache.Plo \
 	libass/$(DEPDIR)/ass_coretext.Plo \
 	libass/$(DEPDIR)/ass_directwrite.Plo \
@@ -264,15 +332,32 @@ am__depfiles_remade = compare/$(DEPDIR)/compare-compare.Po \
 	libass/$(DEPDIR)/ass_outline.Plo \
 	libass/$(DEPDIR)/ass_parse.Plo \
 	libass/$(DEPDIR)/ass_rasterizer.Plo \
-	libass/$(DEPDIR)/ass_rasterizer_c.Plo \
 	libass/$(DEPDIR)/ass_render.Plo \
 	libass/$(DEPDIR)/ass_render_api.Plo \
 	libass/$(DEPDIR)/ass_shaper.Plo \
 	libass/$(DEPDIR)/ass_string.Plo \
 	libass/$(DEPDIR)/ass_strtod.Plo libass/$(DEPDIR)/ass_utils.Plo \
-	profile/$(DEPDIR)/profile-profile.Po \
-	test/$(DEPDIR)/test-test.Po
+	libass/aarch64/$(DEPDIR)/asm.Plo \
+	libass/aarch64/$(DEPDIR)/be_blur.Plo \
+	libass/aarch64/$(DEPDIR)/blend_bitmaps.Plo \
+	libass/aarch64/$(DEPDIR)/blur.Plo \
+	libass/aarch64/$(DEPDIR)/rasterizer.Plo \
+	libass/c/$(DEPDIR)/c_be_blur.Plo \
+	libass/c/$(DEPDIR)/c_blend_bitmaps.Plo \
+	libass/c/$(DEPDIR)/c_blur.Plo \
+	libass/c/$(DEPDIR)/c_rasterizer.Plo \
+	profile/$(DEPDIR)/profile.Po test/$(DEPDIR)/test.Po
 am__mv = mv -f
+CPPASCOMPILE = $(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
+	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CCASFLAGS) $(CCASFLAGS)
+LTCPPASCOMPILE = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
+	$(LIBTOOLFLAGS) --mode=compile $(CCAS) $(DEFS) \
+	$(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) \
+	$(AM_CCASFLAGS) $(CCASFLAGS)
+AM_V_CPPAS = $(am__v_CPPAS_@AM_V@)
+am__v_CPPAS_ = $(am__v_CPPAS_@AM_DEFAULT_V@)
+am__v_CPPAS_0 = @echo "  CPPAS   " $@;
+am__v_CPPAS_1 = 
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 LTCOMPILE = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
@@ -291,10 +376,14 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(libass_libass_la_SOURCES) $(compare_compare_SOURCES) \
+SOURCES = $(libass_libass_la_SOURCES) \
+	$(libass_libass_internal_la_SOURCES) \
+	$(checkasm_checkasm_SOURCES) $(compare_compare_SOURCES) \
 	$(fuzz_fuzz_SOURCES) $(profile_profile_SOURCES) \
 	$(test_test_SOURCES)
-DIST_SOURCES = $(am__libass_libass_la_SOURCES_DIST) \
+DIST_SOURCES = $(libass_libass_la_SOURCES) \
+	$(am__libass_libass_internal_la_SOURCES_DIST) \
+	$(am__checkasm_checkasm_SOURCES_DIST) \
 	$(compare_compare_SOURCES) $(fuzz_fuzz_SOURCES) \
 	$(profile_profile_SOURCES) $(test_test_SOURCES)
 am__can_run_installinfo = \
@@ -322,11 +411,189 @@ am__define_uniq_tagged_files = \
   unique=`for i in $$list; do \
     if test -f "$$i"; then echo $$i; else echo $(srcdir)/$$i; fi; \
   done | $(am__uniquify_input)`
-AM_RECURSIVE_TARGETS = cscope
+AM_RECURSIVE_TARGETS = cscope check recheck
+am__tty_colors_dummy = \
+  mgn= red= grn= lgn= blu= brg= std=; \
+  am__color_tests=no
+am__tty_colors = { \
+  $(am__tty_colors_dummy); \
+  if test "X$(AM_COLOR_TESTS)" = Xno; then \
+    am__color_tests=no; \
+  elif test "X$(AM_COLOR_TESTS)" = Xalways; then \
+    am__color_tests=yes; \
+  elif test "X$$TERM" != Xdumb && { test -t 1; } 2>/dev/null; then \
+    am__color_tests=yes; \
+  fi; \
+  if test $$am__color_tests = yes; then \
+    red='[0;31m'; \
+    grn='[0;32m'; \
+    lgn='[1;32m'; \
+    blu='[1;34m'; \
+    mgn='[0;35m'; \
+    brg='[1m'; \
+    std='[m'; \
+  fi; \
+}
+am__recheck_rx = ^[ 	]*:recheck:[ 	]*
+am__global_test_result_rx = ^[ 	]*:global-test-result:[ 	]*
+am__copy_in_global_log_rx = ^[ 	]*:copy-in-global-log:[ 	]*
+# A command that, given a newline-separated list of test names on the
+# standard input, print the name of the tests that are to be re-run
+# upon "make recheck".
+am__list_recheck_tests = $(AWK) '{ \
+  recheck = 1; \
+  while ((rc = (getline line < ($$0 ".trs"))) != 0) \
+    { \
+      if (rc < 0) \
+        { \
+          if ((getline line2 < ($$0 ".log")) < 0) \
+	    recheck = 0; \
+          break; \
+        } \
+      else if (line ~ /$(am__recheck_rx)[nN][Oo]/) \
+        { \
+          recheck = 0; \
+          break; \
+        } \
+      else if (line ~ /$(am__recheck_rx)[yY][eE][sS]/) \
+        { \
+          break; \
+        } \
+    }; \
+  if (recheck) \
+    print $$0; \
+  close ($$0 ".trs"); \
+  close ($$0 ".log"); \
+}'
+# A command that, given a newline-separated list of test names on the
+# standard input, create the global log from their .trs and .log files.
+am__create_global_log = $(AWK) ' \
+function fatal(msg) \
+{ \
+  print "fatal: making $@: " msg | "cat >&2"; \
+  exit 1; \
+} \
+function rst_section(header) \
+{ \
+  print header; \
+  len = length(header); \
+  for (i = 1; i <= len; i = i + 1) \
+    printf "="; \
+  printf "\n\n"; \
+} \
+{ \
+  copy_in_global_log = 1; \
+  global_test_result = "RUN"; \
+  while ((rc = (getline line < ($$0 ".trs"))) != 0) \
+    { \
+      if (rc < 0) \
+         fatal("failed to read from " $$0 ".trs"); \
+      if (line ~ /$(am__global_test_result_rx)/) \
+        { \
+          sub("$(am__global_test_result_rx)", "", line); \
+          sub("[ 	]*$$", "", line); \
+          global_test_result = line; \
+        } \
+      else if (line ~ /$(am__copy_in_global_log_rx)[nN][oO]/) \
+        copy_in_global_log = 0; \
+    }; \
+  if (copy_in_global_log) \
+    { \
+      rst_section(global_test_result ": " $$0); \
+      while ((rc = (getline line < ($$0 ".log"))) != 0) \
+      { \
+        if (rc < 0) \
+          fatal("failed to read from " $$0 ".log"); \
+        print line; \
+      }; \
+      printf "\n"; \
+    }; \
+  close ($$0 ".trs"); \
+  close ($$0 ".log"); \
+}'
+# Restructured Text title.
+am__rst_title = { sed 's/.*/   &   /;h;s/./=/g;p;x;s/ *$$//;p;g' && echo; }
+# Solaris 10 'make', and several other traditional 'make' implementations,
+# pass "-e" to $(SHELL), and POSIX 2008 even requires this.  Work around it
+# by disabling -e (using the XSI extension "set +e") if it's set.
+am__sh_e_setup = case $$- in *e*) set +e;; esac
+# Default flags passed to test drivers.
+am__common_driver_flags = \
+  --color-tests "$$am__color_tests" \
+  --enable-hard-errors "$$am__enable_hard_errors" \
+  --expect-failure "$$am__expect_failure"
+# To be inserted before the command running the test.  Creates the
+# directory for the log if needed.  Stores in $dir the directory
+# containing $f, in $tst the test, in $log the log.  Executes the
+# developer- defined test setup AM_TESTS_ENVIRONMENT (if any), and
+# passes TESTS_ENVIRONMENT.  Set up options for the wrapper that
+# will run the test scripts (or their associated LOG_COMPILER, if
+# thy have one).
+am__check_pre = \
+$(am__sh_e_setup);					\
+$(am__vpath_adj_setup) $(am__vpath_adj)			\
+$(am__tty_colors);					\
+srcdir=$(srcdir); export srcdir;			\
+case "$@" in						\
+  */*) am__odir=`echo "./$@" | sed 's|/[^/]*$$||'`;;	\
+    *) am__odir=.;; 					\
+esac;							\
+test "x$$am__odir" = x"." || test -d "$$am__odir" 	\
+  || $(MKDIR_P) "$$am__odir" || exit $$?;		\
+if test -f "./$$f"; then dir=./;			\
+elif test -f "$$f"; then dir=;				\
+else dir="$(srcdir)/"; fi;				\
+tst=$$dir$$f; log='$@'; 				\
+if test -n '$(DISABLE_HARD_ERRORS)'; then		\
+  am__enable_hard_errors=no; 				\
+else							\
+  am__enable_hard_errors=yes; 				\
+fi; 							\
+case " $(XFAIL_TESTS) " in				\
+  *[\ \	]$$f[\ \	]* | *[\ \	]$$dir$$f[\ \	]*) \
+    am__expect_failure=yes;;				\
+  *)							\
+    am__expect_failure=no;;				\
+esac; 							\
+$(AM_TESTS_ENVIRONMENT) $(TESTS_ENVIRONMENT)
+# A shell command to get the names of the tests scripts with any registered
+# extension removed (i.e., equivalently, the names of the test logs, with
+# the '.log' extension removed).  The result is saved in the shell variable
+# '$bases'.  This honors runtime overriding of TESTS and TEST_LOGS.  Sadly,
+# we cannot use something simpler, involving e.g., "$(TEST_LOGS:.log=)",
+# since that might cause problem with VPATH rewrites for suffix-less tests.
+# See also 'test-harness-vpath-rewrite.sh' and 'test-trs-basic.sh'.
+am__set_TESTS_bases = \
+  bases='$(TEST_LOGS)'; \
+  bases=`for i in $$bases; do echo $$i; done | sed 's/\.log$$//'`; \
+  bases=`echo $$bases`
+AM_TESTSUITE_SUMMARY_HEADER = ' for $(PACKAGE_STRING)'
+RECHECK_LOGS = $(TEST_LOGS)
+TEST_SUITE_LOG = test-suite.log
+TEST_EXTENSIONS = @EXEEXT@ .test
+LOG_DRIVER = $(SHELL) $(top_srcdir)/test-driver
+LOG_COMPILE = $(LOG_COMPILER) $(AM_LOG_FLAGS) $(LOG_FLAGS)
+am__set_b = \
+  case '$@' in \
+    */*) \
+      case '$*' in \
+        */*) b='$*';; \
+          *) b=`echo '$@' | sed 's/\.log$$//'`; \
+       esac;; \
+    *) \
+      b='$*';; \
+  esac
+am__test_logs1 = $(TESTS:=.log)
+am__test_logs2 = $(am__test_logs1:@EXEEXT@.log=.log)
+TEST_LOGS = $(am__test_logs2:.test.log=.log)
+TEST_LOG_DRIVER = $(SHELL) $(top_srcdir)/test-driver
+TEST_LOG_COMPILE = $(TEST_LOG_COMPILER) $(AM_TEST_LOG_FLAGS) \
+	$(TEST_LOG_FLAGS)
 am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/Makefile_util.am \
 	$(srcdir)/config.h.in $(srcdir)/libass.pc.in \
 	$(srcdir)/libass/Makefile_library.am COPYING README.md compile \
-	config.guess config.sub depcomp install-sh ltmain.sh missing
+	config.guess config.sub depcomp install-sh ltmain.sh missing \
+	test-driver
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 distdir = $(PACKAGE)-$(VERSION)
 top_distdir = $(distdir)
@@ -358,6 +625,9 @@ AUTOHEADER = @AUTOHEADER@
 AUTOMAKE = @AUTOMAKE@
 AWK = @AWK@
 CC = @CC@
+CCAS = @CCAS@
+CCASDEPMODE = @CCASDEPMODE@
+CCASFLAGS = @CCASFLAGS@
 CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
 CPPFLAGS = @CPPFLAGS@
@@ -492,75 +762,80 @@ top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 ACLOCAL_AMFLAGS = -I m4
-AM_CFLAGS = -std=gnu99 -Wall -Wextra -Wno-sign-compare -Wno-unused-parameter \
-            -Werror-implicit-function-declaration -Wstrict-prototypes        \
-            -Wpointer-arith -Wredundant-decls -Wno-missing-field-initializers\
-            -D_GNU_SOURCE
+AM_CPPFLAGS = -I$(top_srcdir)/libass
+AM_CFLAGS = -std=gnu99 -D_GNU_SOURCE
 
-EXTRA_DIST = libass.pc.in Changelog MAINTAINERS ltnasm.sh \
-	libass/libass.sym libass/x86/x86inc.asm libass/x86/utils.asm \
-	compare/README.md
+# Meson build setup
+EXTRA_DIST = libass.pc.in Changelog MAINTAINERS RELEASEVERSION \
+	ltnasm.sh gen_defs.py meson_options.txt meson.build \
+	libass/meson.build libass/ass/meson.build profile/meson.build \
+	test/meson.build libass/x86/x86inc.asm libass/x86/utils.asm \
+	libass/libass.sym compare/README.md
 pkgconfigdir = $(libdir)/pkgconfig
 pkgconfig_DATA = libass.pc
-lib_LTLIBRARIES = libass/libass.la
-LIBASS_LT_CURRENT = 11
-LIBASS_LT_REVISION = 1
-LIBASS_LT_AGE = 2
 nasm_verbose = $(nasm_verbose_$(V))
 nasm_verbose_ = $(nasm_verbose_$(AM_DEFAULT_VERBOSITY))
 nasm_verbose_0 = @echo "  NASM    " $@;
-SRC_X86 = libass/x86/rasterizer.asm  libass/x86/blend_bitmaps.asm  libass/x86/be_blur.asm \
-          libass/x86/blur.asm  libass/x86/cpuid.asm  libass/x86/cpuid.h
-
-SRC_FONTCONFIG = libass/ass_fontconfig.c  libass/ass_fontconfig.h
-SRC_DIRECTWRITE = libass/ass_directwrite.c  libass/ass_directwrite.h \
-                  libass/ass_directwrite_info_template.h  libass/dwrite_c.h
-
-SRC_CORETEXT = libass/ass_coretext.c  libass/ass_coretext.h
-libass_libass_la_SOURCES = libass/ass.h libass/ass.c \
-	libass/ass_bitmap.c libass/ass_bitmap.h libass/ass_blur.c \
-	libass/ass_cache.c libass/ass_cache.h \
-	libass/ass_cache_template.h libass/ass_compat.h \
-	libass/ass_drawing.c libass/ass_drawing.h \
-	libass/ass_filesystem.c libass/ass_filesystem.h \
-	libass/ass_font.c libass/ass_font.h libass/ass_fontselect.c \
-	libass/ass_fontselect.h libass/ass_func_template.h \
-	libass/ass_library.c libass/ass_library.h libass/ass_outline.c \
-	libass/ass_outline.h libass/ass_parse.c libass/ass_parse.h \
-	libass/ass_priv.h libass/ass_rasterizer.c \
-	libass/ass_rasterizer_c.c libass/ass_rasterizer.h \
-	libass/ass_render_api.c libass/ass_render.c \
-	libass/ass_render.h libass/ass_shaper.c libass/ass_shaper.h \
-	libass/ass_string.c libass/ass_string.h libass/ass_strtod.c \
-	libass/ass_types.h libass/ass_utils.c libass/ass_utils.h \
-	libass/wyhash.h $(am__append_1) $(am__append_2) \
-	$(am__append_3) $(am__append_4)
+lib_LTLIBRARIES = libass/libass.la
+noinst_LTLIBRARIES = libass/libass_internal.la
+TESTS = $(am__append_11)
+LIBASS_LT_CURRENT = 12
+LIBASS_LT_REVISION = 1
+LIBASS_LT_AGE = 3
+libass_libass_internal_la_SOURCES = libass/ass_utils.h \
+	libass/ass_utils.c libass/ass_string.h libass/ass_string.c \
+	libass/ass_compat.h libass/ass_strtod.c \
+	libass/ass_filesystem.h libass/ass_filesystem.c \
+	libass/ass_types.h libass/ass.h libass/ass_priv.h libass/ass.c \
+	libass/ass_library.h libass/ass_library.c \
+	libass/ass_cache_template.h libass/ass_cache.h \
+	libass/ass_cache.c libass/ass_font.h libass/ass_font.c \
+	libass/ass_fontselect.h libass/ass_fontselect.c \
+	libass/ass_parse.h libass/ass_parse.c libass/ass_shaper.h \
+	libass/ass_shaper.c libass/ass_outline.h libass/ass_outline.c \
+	libass/ass_drawing.h libass/ass_drawing.c libass/ass_bitmap.h \
+	libass/ass_bitmap.c libass/ass_blur.c libass/ass_rasterizer.h \
+	libass/ass_rasterizer.c libass/ass_render.h \
+	libass/ass_render.c libass/ass_render_api.c \
+	libass/ass_bitmap_engine.h libass/ass_bitmap_engine.c \
+	libass/c/rasterizer_template.h libass/c/c_rasterizer.c \
+	libass/c/c_blend_bitmaps.c libass/c/c_be_blur.c \
+	libass/c/blur_template.h libass/c/c_blur.c libass/wyhash.h \
+	$(am__append_1) $(am__append_2) $(am__append_3) \
+	$(am__append_4) $(am__append_5)
+libass_libass_la_LIBADD = libass/libass_internal.la
+libass_libass_la_SOURCES = 
 libass_libass_la_LDFLAGS = -no-undefined -version-info \
 	$(LIBASS_LT_CURRENT):$(LIBASS_LT_REVISION):$(LIBASS_LT_AGE) \
 	-export-symbols $(top_srcdir)/libass/libass.sym
 assheadersdir = $(includedir)/ass
-dist_assheaders_HEADERS = libass/ass.h  libass/ass_types.h
+dist_assheaders_HEADERS = libass/ass_types.h libass/ass.h
 test_test_SOURCES = test/test.c
-test_test_CPPFLAGS = -I$(top_srcdir)/libass
 test_test_LDADD = libass/libass.la
 test_test_LDFLAGS = $(AM_LDFLAGS) $(LIBPNG_LIBS) -static
 profile_profile_SOURCES = profile/profile.c
-profile_profile_CPPFLAGS = -I$(top_srcdir)/libass
 profile_profile_LDADD = libass/libass.la
 profile_profile_LDFLAGS = $(AM_LDFLAGS) -static
 compare_compare_SOURCES = compare/image.h  compare/image.c  compare/compare.c
-compare_compare_CPPFLAGS = -I$(top_srcdir)/libass
 compare_compare_LDADD = libass/libass.la
 compare_compare_LDFLAGS = $(AM_LDFLAGS) $(LIBPNG_LIBS) -static
 fuzz_fuzz_SOURCES = fuzz/fuzz.c
-fuzz_fuzz_CPPFLAGS = -I$(top_srcdir)/libass $(FUZZ_CPPFLAGS)
+fuzz_fuzz_CPPFLAGS = $(AM_CPPFLAGS) $(FUZZ_CPPFLAGS)
 fuzz_fuzz_LDADD = libass/libass.la
 fuzz_fuzz_LDFLAGS = $(AM_LDFLAGS) $(FUZZ_LDFLAGS) -static
+checkasm_checkasm_SOURCES = checkasm/rasterizer.c \
+	checkasm/blend_bitmaps.c checkasm/be_blur.c checkasm/blur.c \
+	checkasm/checkasm.h checkasm/checkasm.c \
+	libass/ass_rasterizer.h libass/ass_utils.h $(am__append_12) \
+	$(am__append_13)
+checkasm_checkasm_CPPFLAGS = -I$(top_srcdir)/libass
+checkasm_checkasm_LDADD = libass/libass_internal.la
+checkasm_checkasm_LDFLAGS = $(AM_LDFLAGS) -static
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
 .SUFFIXES:
-.SUFFIXES: .asm .c .lo .o .obj
+.SUFFIXES: .S .asm .c .lo .log .o .obj .test .test$(EXEEXT) .trs
 am--refresh: Makefile
 	@:
 $(srcdir)/Makefile.in:  $(srcdir)/Makefile.am $(srcdir)/libass/Makefile_library.am $(srcdir)/Makefile_util.am $(am__configure_deps)
@@ -613,6 +888,15 @@ distclean-hdr:
 libass.pc: $(top_builddir)/config.status $(srcdir)/libass.pc.in
 	cd $(top_builddir) && $(SHELL) ./config.status $@
 
+clean-checkPROGRAMS:
+	@list='$(check_PROGRAMS)'; test -n "$$list" || exit 0; \
+	echo " rm -f" $$list; \
+	rm -f $$list || exit $$?; \
+	test -n "$(EXEEXT)" || exit 0; \
+	list=`for p in $$list; do echo "$$p"; done | sed 's/$(EXEEXT)$$//'`; \
+	echo " rm -f" $$list; \
+	rm -f $$list
+
 clean-noinstPROGRAMS:
 	@list='$(noinst_PROGRAMS)'; test -n "$$list" || exit 0; \
 	echo " rm -f" $$list; \
@@ -656,55 +940,77 @@ clean-libLTLIBRARIES:
 	  echo rm -f $${locs}; \
 	  rm -f $${locs}; \
 	}
+
+clean-noinstLTLIBRARIES:
+	-test -z "$(noinst_LTLIBRARIES)" || rm -f $(noinst_LTLIBRARIES)
+	@list='$(noinst_LTLIBRARIES)'; \
+	locs=`for p in $$list; do echo $$p; done | \
+	      sed 's|^[^/]*$$|.|; s|/[^/]*$$||; s|$$|/so_locations|' | \
+	      sort -u`; \
+	test -z "$$locs" || { \
+	  echo rm -f $${locs}; \
+	  rm -f $${locs}; \
+	}
 libass/$(am__dirstamp):
 	@$(MKDIR_P) libass
 	@: > libass/$(am__dirstamp)
+
+libass/libass.la: $(libass_libass_la_OBJECTS) $(libass_libass_la_DEPENDENCIES) $(EXTRA_libass_libass_la_DEPENDENCIES) libass/$(am__dirstamp)
+	$(AM_V_CCLD)$(libass_libass_la_LINK) -rpath $(libdir) $(libass_libass_la_OBJECTS) $(libass_libass_la_LIBADD) $(LIBS)
 libass/$(DEPDIR)/$(am__dirstamp):
 	@$(MKDIR_P) libass/$(DEPDIR)
 	@: > libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass.lo: libass/$(am__dirstamp) libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_bitmap.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_blur.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_cache.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_drawing.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_filesystem.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_font.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_fontselect.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_library.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_outline.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_parse.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_rasterizer.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_rasterizer_c.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_render_api.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_render.lo: libass/$(am__dirstamp) \
-	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_shaper.lo: libass/$(am__dirstamp) \
+libass/ass_utils.lo: libass/$(am__dirstamp) \
 	libass/$(DEPDIR)/$(am__dirstamp)
 libass/ass_string.lo: libass/$(am__dirstamp) \
 	libass/$(DEPDIR)/$(am__dirstamp)
 libass/ass_strtod.lo: libass/$(am__dirstamp) \
 	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_utils.lo: libass/$(am__dirstamp) \
+libass/ass_filesystem.lo: libass/$(am__dirstamp) \
 	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_fontconfig.lo: libass/$(am__dirstamp) \
+libass/ass.lo: libass/$(am__dirstamp) libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_library.lo: libass/$(am__dirstamp) \
 	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_directwrite.lo: libass/$(am__dirstamp) \
+libass/ass_cache.lo: libass/$(am__dirstamp) \
 	libass/$(DEPDIR)/$(am__dirstamp)
-libass/ass_coretext.lo: libass/$(am__dirstamp) \
+libass/ass_font.lo: libass/$(am__dirstamp) \
 	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_fontselect.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_parse.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_shaper.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_outline.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_drawing.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_bitmap.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_blur.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_rasterizer.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_render.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_render_api.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_bitmap_engine.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/c/$(am__dirstamp):
+	@$(MKDIR_P) libass/c
+	@: > libass/c/$(am__dirstamp)
+libass/c/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) libass/c/$(DEPDIR)
+	@: > libass/c/$(DEPDIR)/$(am__dirstamp)
+libass/c/c_rasterizer.lo: libass/c/$(am__dirstamp) \
+	libass/c/$(DEPDIR)/$(am__dirstamp)
+libass/c/c_blend_bitmaps.lo: libass/c/$(am__dirstamp) \
+	libass/c/$(DEPDIR)/$(am__dirstamp)
+libass/c/c_be_blur.lo: libass/c/$(am__dirstamp) \
+	libass/c/$(DEPDIR)/$(am__dirstamp)
+libass/c/c_blur.lo: libass/c/$(am__dirstamp) \
+	libass/c/$(DEPDIR)/$(am__dirstamp)
 libass/x86/$(am__dirstamp):
 	@$(MKDIR_P) libass/x86
 	@: > libass/x86/$(am__dirstamp)
@@ -721,18 +1027,77 @@ libass/x86/blur.lo: libass/x86/$(am__dirstamp) \
 	libass/x86/$(DEPDIR)/$(am__dirstamp)
 libass/x86/cpuid.lo: libass/x86/$(am__dirstamp) \
 	libass/x86/$(DEPDIR)/$(am__dirstamp)
+libass/aarch64/$(am__dirstamp):
+	@$(MKDIR_P) libass/aarch64
+	@: > libass/aarch64/$(am__dirstamp)
+libass/aarch64/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) libass/aarch64/$(DEPDIR)
+	@: > libass/aarch64/$(DEPDIR)/$(am__dirstamp)
+libass/aarch64/rasterizer.lo: libass/aarch64/$(am__dirstamp) \
+	libass/aarch64/$(DEPDIR)/$(am__dirstamp)
+libass/aarch64/blend_bitmaps.lo: libass/aarch64/$(am__dirstamp) \
+	libass/aarch64/$(DEPDIR)/$(am__dirstamp)
+libass/aarch64/be_blur.lo: libass/aarch64/$(am__dirstamp) \
+	libass/aarch64/$(DEPDIR)/$(am__dirstamp)
+libass/aarch64/blur.lo: libass/aarch64/$(am__dirstamp) \
+	libass/aarch64/$(DEPDIR)/$(am__dirstamp)
+libass/aarch64/asm.lo: libass/aarch64/$(am__dirstamp) \
+	libass/aarch64/$(DEPDIR)/$(am__dirstamp)
+libass/ass_fontconfig.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_directwrite.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
+libass/ass_coretext.lo: libass/$(am__dirstamp) \
+	libass/$(DEPDIR)/$(am__dirstamp)
 
-libass/libass.la: $(libass_libass_la_OBJECTS) $(libass_libass_la_DEPENDENCIES) $(EXTRA_libass_libass_la_DEPENDENCIES) libass/$(am__dirstamp)
-	$(AM_V_CCLD)$(libass_libass_la_LINK) -rpath $(libdir) $(libass_libass_la_OBJECTS) $(libass_libass_la_LIBADD) $(LIBS)
+libass/libass_internal.la: $(libass_libass_internal_la_OBJECTS) $(libass_libass_internal_la_DEPENDENCIES) $(EXTRA_libass_libass_internal_la_DEPENDENCIES) libass/$(am__dirstamp)
+	$(AM_V_CCLD)$(LINK)  $(libass_libass_internal_la_OBJECTS) $(libass_libass_internal_la_LIBADD) $(LIBS)
+checkasm/$(am__dirstamp):
+	@$(MKDIR_P) checkasm
+	@: > checkasm/$(am__dirstamp)
+checkasm/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) checkasm/$(DEPDIR)
+	@: > checkasm/$(DEPDIR)/$(am__dirstamp)
+checkasm/checkasm-rasterizer.$(OBJEXT): checkasm/$(am__dirstamp) \
+	checkasm/$(DEPDIR)/$(am__dirstamp)
+checkasm/checkasm-blend_bitmaps.$(OBJEXT): checkasm/$(am__dirstamp) \
+	checkasm/$(DEPDIR)/$(am__dirstamp)
+checkasm/checkasm-be_blur.$(OBJEXT): checkasm/$(am__dirstamp) \
+	checkasm/$(DEPDIR)/$(am__dirstamp)
+checkasm/checkasm-blur.$(OBJEXT): checkasm/$(am__dirstamp) \
+	checkasm/$(DEPDIR)/$(am__dirstamp)
+checkasm/checkasm-checkasm.$(OBJEXT): checkasm/$(am__dirstamp) \
+	checkasm/$(DEPDIR)/$(am__dirstamp)
+checkasm/x86/$(am__dirstamp):
+	@$(MKDIR_P) checkasm/x86
+	@: > checkasm/x86/$(am__dirstamp)
+checkasm/x86/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) checkasm/x86/$(DEPDIR)
+	@: > checkasm/x86/$(DEPDIR)/$(am__dirstamp)
+checkasm/x86/checkasm.$(OBJEXT): checkasm/x86/$(am__dirstamp) \
+	checkasm/x86/$(DEPDIR)/$(am__dirstamp)
+checkasm/arm/$(am__dirstamp):
+	@$(MKDIR_P) checkasm/arm
+	@: > checkasm/arm/$(am__dirstamp)
+checkasm/arm/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) checkasm/arm/$(DEPDIR)
+	@: > checkasm/arm/$(DEPDIR)/$(am__dirstamp)
+checkasm/arm/checkasm-checkasm_64.$(OBJEXT):  \
+	checkasm/arm/$(am__dirstamp) \
+	checkasm/arm/$(DEPDIR)/$(am__dirstamp)
+
+checkasm/checkasm$(EXEEXT): $(checkasm_checkasm_OBJECTS) $(checkasm_checkasm_DEPENDENCIES) $(EXTRA_checkasm_checkasm_DEPENDENCIES) checkasm/$(am__dirstamp)
+	@rm -f checkasm/checkasm$(EXEEXT)
+	$(AM_V_CCLD)$(checkasm_checkasm_LINK) $(checkasm_checkasm_OBJECTS) $(checkasm_checkasm_LDADD) $(LIBS)
 compare/$(am__dirstamp):
 	@$(MKDIR_P) compare
 	@: > compare/$(am__dirstamp)
 compare/$(DEPDIR)/$(am__dirstamp):
 	@$(MKDIR_P) compare/$(DEPDIR)
 	@: > compare/$(DEPDIR)/$(am__dirstamp)
-compare/compare-image.$(OBJEXT): compare/$(am__dirstamp) \
+compare/image.$(OBJEXT): compare/$(am__dirstamp) \
 	compare/$(DEPDIR)/$(am__dirstamp)
-compare/compare-compare.$(OBJEXT): compare/$(am__dirstamp) \
+compare/compare.$(OBJEXT): compare/$(am__dirstamp) \
 	compare/$(DEPDIR)/$(am__dirstamp)
 
 compare/compare$(EXEEXT): $(compare_compare_OBJECTS) $(compare_compare_DEPENDENCIES) $(EXTRA_compare_compare_DEPENDENCIES) compare/$(am__dirstamp)
@@ -756,7 +1121,7 @@ profile/$(am__dirstamp):
 profile/$(DEPDIR)/$(am__dirstamp):
 	@$(MKDIR_P) profile/$(DEPDIR)
 	@: > profile/$(DEPDIR)/$(am__dirstamp)
-profile/profile-profile.$(OBJEXT): profile/$(am__dirstamp) \
+profile/profile.$(OBJEXT): profile/$(am__dirstamp) \
 	profile/$(DEPDIR)/$(am__dirstamp)
 
 profile/profile$(EXEEXT): $(profile_profile_OBJECTS) $(profile_profile_DEPENDENCIES) $(EXTRA_profile_profile_DEPENDENCIES) profile/$(am__dirstamp)
@@ -768,7 +1133,7 @@ test/$(am__dirstamp):
 test/$(DEPDIR)/$(am__dirstamp):
 	@$(MKDIR_P) test/$(DEPDIR)
 	@: > test/$(DEPDIR)/$(am__dirstamp)
-test/test-test.$(OBJEXT): test/$(am__dirstamp) \
+test/test.$(OBJEXT): test/$(am__dirstamp) \
 	test/$(DEPDIR)/$(am__dirstamp)
 
 test/test$(EXEEXT): $(test_test_OBJECTS) $(test_test_DEPENDENCIES) $(EXTRA_test_test_DEPENDENCIES) test/$(am__dirstamp)
@@ -777,10 +1142,17 @@ test/test$(EXEEXT): $(test_test_OBJECTS) $(test_test_DEPENDENCIES) $(EXTRA_test_
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
+	-rm -f checkasm/*.$(OBJEXT)
+	-rm -f checkasm/arm/*.$(OBJEXT)
+	-rm -f checkasm/x86/*.$(OBJEXT)
 	-rm -f compare/*.$(OBJEXT)
 	-rm -f fuzz/*.$(OBJEXT)
 	-rm -f libass/*.$(OBJEXT)
 	-rm -f libass/*.lo
+	-rm -f libass/aarch64/*.$(OBJEXT)
+	-rm -f libass/aarch64/*.lo
+	-rm -f libass/c/*.$(OBJEXT)
+	-rm -f libass/c/*.lo
 	-rm -f libass/x86/*.$(OBJEXT)
 	-rm -f libass/x86/*.lo
 	-rm -f profile/*.$(OBJEXT)
@@ -789,11 +1161,18 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
-@AMDEP_TRUE@@am__include@ @am__quote@compare/$(DEPDIR)/compare-compare.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@compare/$(DEPDIR)/compare-image.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@checkasm/$(DEPDIR)/checkasm-be_blur.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@checkasm/$(DEPDIR)/checkasm-blur.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@checkasm/$(DEPDIR)/checkasm-checkasm.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@checkasm/$(DEPDIR)/checkasm-rasterizer.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@compare/$(DEPDIR)/compare.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@compare/$(DEPDIR)/image.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@fuzz/$(DEPDIR)/fuzz-fuzz.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_bitmap.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_bitmap_engine.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_blur.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_cache.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_coretext.Plo@am__quote@ # am--include-marker
@@ -807,21 +1186,67 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_outline.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_parse.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_rasterizer.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_rasterizer_c.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_render.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_render_api.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_shaper.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_string.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_strtod.Plo@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@libass/$(DEPDIR)/ass_utils.Plo@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@profile/$(DEPDIR)/profile-profile.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@test/$(DEPDIR)/test-test.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/aarch64/$(DEPDIR)/asm.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/aarch64/$(DEPDIR)/be_blur.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/aarch64/$(DEPDIR)/blend_bitmaps.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/aarch64/$(DEPDIR)/blur.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/aarch64/$(DEPDIR)/rasterizer.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/c/$(DEPDIR)/c_be_blur.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/c/$(DEPDIR)/c_blend_bitmaps.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/c/$(DEPDIR)/c_blur.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@libass/c/$(DEPDIR)/c_rasterizer.Plo@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@profile/$(DEPDIR)/profile.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@test/$(DEPDIR)/test.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
 	@$(MKDIR_P) $(@D)
 	@echo '# dummy' >$@-t && $(am__mv) $@-t $@
 
 am--depfiles: $(am__depfiles_remade)
+
+.S.o:
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.o$$||'`;\
+@am__fastdepCCAS_TRUE@	$(CPPASCOMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ $< &&\
+@am__fastdepCCAS_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CPPASCOMPILE) -c -o $@ $<
+
+.S.obj:
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.obj$$||'`;\
+@am__fastdepCCAS_TRUE@	$(CPPASCOMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ `$(CYGPATH_W) '$<'` &&\
+@am__fastdepCCAS_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CPPASCOMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
+
+.S.lo:
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.lo$$||'`;\
+@am__fastdepCCAS_TRUE@	$(LTCPPASCOMPILE) -MT $@ -MD -MP -MF $$depbase.Tpo -c -o $@ $< &&\
+@am__fastdepCCAS_TRUE@	$(am__mv) $$depbase.Tpo $$depbase.Plo
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='$<' object='$@' libtool=yes @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(LTCPPASCOMPILE) -c -o $@ $<
+
+checkasm/arm/checkasm-checkasm_64.o: checkasm/arm/checkasm_64.S
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CCASFLAGS) $(CCASFLAGS) -MT checkasm/arm/checkasm-checkasm_64.o -MD -MP -MF checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Tpo -c -o checkasm/arm/checkasm-checkasm_64.o `test -f 'checkasm/arm/checkasm_64.S' || echo '$(srcdir)/'`checkasm/arm/checkasm_64.S
+@am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Tpo checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='checkasm/arm/checkasm_64.S' object='checkasm/arm/checkasm-checkasm_64.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CCASFLAGS) $(CCASFLAGS) -c -o checkasm/arm/checkasm-checkasm_64.o `test -f 'checkasm/arm/checkasm_64.S' || echo '$(srcdir)/'`checkasm/arm/checkasm_64.S
+
+checkasm/arm/checkasm-checkasm_64.obj: checkasm/arm/checkasm_64.S
+@am__fastdepCCAS_TRUE@	$(AM_V_CPPAS)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CCASFLAGS) $(CCASFLAGS) -MT checkasm/arm/checkasm-checkasm_64.obj -MD -MP -MF checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Tpo -c -o checkasm/arm/checkasm-checkasm_64.obj `if test -f 'checkasm/arm/checkasm_64.S'; then $(CYGPATH_W) 'checkasm/arm/checkasm_64.S'; else $(CYGPATH_W) '$(srcdir)/checkasm/arm/checkasm_64.S'; fi`
+@am__fastdepCCAS_TRUE@	$(AM_V_at)$(am__mv) checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Tpo checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Po
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS)source='checkasm/arm/checkasm_64.S' object='checkasm/arm/checkasm-checkasm_64.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCCAS_FALSE@	DEPDIR=$(DEPDIR) $(CCASDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCCAS_FALSE@	$(AM_V_CPPAS@am__nodep@)$(CCAS) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CCASFLAGS) $(CCASFLAGS) -c -o checkasm/arm/checkasm-checkasm_64.obj `if test -f 'checkasm/arm/checkasm_64.S'; then $(CYGPATH_W) 'checkasm/arm/checkasm_64.S'; else $(CYGPATH_W) '$(srcdir)/checkasm/arm/checkasm_64.S'; fi`
 
 .c.o:
 @am__fastdepCC_TRUE@	$(AM_V_CC)depbase=`echo $@ | sed 's|[^/]*$$|$(DEPDIR)/&|;s|\.o$$||'`;\
@@ -847,33 +1272,75 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(LTCOMPILE) -c -o $@ $<
 
-compare/compare-image.o: compare/image.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(compare_compare_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT compare/compare-image.o -MD -MP -MF compare/$(DEPDIR)/compare-image.Tpo -c -o compare/compare-image.o `test -f 'compare/image.c' || echo '$(srcdir)/'`compare/image.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) compare/$(DEPDIR)/compare-image.Tpo compare/$(DEPDIR)/compare-image.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='compare/image.c' object='compare/compare-image.o' libtool=no @AMDEPBACKSLASH@
+checkasm/checkasm-rasterizer.o: checkasm/rasterizer.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-rasterizer.o -MD -MP -MF checkasm/$(DEPDIR)/checkasm-rasterizer.Tpo -c -o checkasm/checkasm-rasterizer.o `test -f 'checkasm/rasterizer.c' || echo '$(srcdir)/'`checkasm/rasterizer.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-rasterizer.Tpo checkasm/$(DEPDIR)/checkasm-rasterizer.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/rasterizer.c' object='checkasm/checkasm-rasterizer.o' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(compare_compare_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o compare/compare-image.o `test -f 'compare/image.c' || echo '$(srcdir)/'`compare/image.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-rasterizer.o `test -f 'checkasm/rasterizer.c' || echo '$(srcdir)/'`checkasm/rasterizer.c
 
-compare/compare-image.obj: compare/image.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(compare_compare_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT compare/compare-image.obj -MD -MP -MF compare/$(DEPDIR)/compare-image.Tpo -c -o compare/compare-image.obj `if test -f 'compare/image.c'; then $(CYGPATH_W) 'compare/image.c'; else $(CYGPATH_W) '$(srcdir)/compare/image.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) compare/$(DEPDIR)/compare-image.Tpo compare/$(DEPDIR)/compare-image.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='compare/image.c' object='compare/compare-image.obj' libtool=no @AMDEPBACKSLASH@
+checkasm/checkasm-rasterizer.obj: checkasm/rasterizer.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-rasterizer.obj -MD -MP -MF checkasm/$(DEPDIR)/checkasm-rasterizer.Tpo -c -o checkasm/checkasm-rasterizer.obj `if test -f 'checkasm/rasterizer.c'; then $(CYGPATH_W) 'checkasm/rasterizer.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/rasterizer.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-rasterizer.Tpo checkasm/$(DEPDIR)/checkasm-rasterizer.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/rasterizer.c' object='checkasm/checkasm-rasterizer.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(compare_compare_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o compare/compare-image.obj `if test -f 'compare/image.c'; then $(CYGPATH_W) 'compare/image.c'; else $(CYGPATH_W) '$(srcdir)/compare/image.c'; fi`
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-rasterizer.obj `if test -f 'checkasm/rasterizer.c'; then $(CYGPATH_W) 'checkasm/rasterizer.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/rasterizer.c'; fi`
 
-compare/compare-compare.o: compare/compare.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(compare_compare_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT compare/compare-compare.o -MD -MP -MF compare/$(DEPDIR)/compare-compare.Tpo -c -o compare/compare-compare.o `test -f 'compare/compare.c' || echo '$(srcdir)/'`compare/compare.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) compare/$(DEPDIR)/compare-compare.Tpo compare/$(DEPDIR)/compare-compare.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='compare/compare.c' object='compare/compare-compare.o' libtool=no @AMDEPBACKSLASH@
+checkasm/checkasm-blend_bitmaps.o: checkasm/blend_bitmaps.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-blend_bitmaps.o -MD -MP -MF checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Tpo -c -o checkasm/checkasm-blend_bitmaps.o `test -f 'checkasm/blend_bitmaps.c' || echo '$(srcdir)/'`checkasm/blend_bitmaps.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Tpo checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/blend_bitmaps.c' object='checkasm/checkasm-blend_bitmaps.o' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(compare_compare_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o compare/compare-compare.o `test -f 'compare/compare.c' || echo '$(srcdir)/'`compare/compare.c
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-blend_bitmaps.o `test -f 'checkasm/blend_bitmaps.c' || echo '$(srcdir)/'`checkasm/blend_bitmaps.c
 
-compare/compare-compare.obj: compare/compare.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(compare_compare_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT compare/compare-compare.obj -MD -MP -MF compare/$(DEPDIR)/compare-compare.Tpo -c -o compare/compare-compare.obj `if test -f 'compare/compare.c'; then $(CYGPATH_W) 'compare/compare.c'; else $(CYGPATH_W) '$(srcdir)/compare/compare.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) compare/$(DEPDIR)/compare-compare.Tpo compare/$(DEPDIR)/compare-compare.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='compare/compare.c' object='compare/compare-compare.obj' libtool=no @AMDEPBACKSLASH@
+checkasm/checkasm-blend_bitmaps.obj: checkasm/blend_bitmaps.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-blend_bitmaps.obj -MD -MP -MF checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Tpo -c -o checkasm/checkasm-blend_bitmaps.obj `if test -f 'checkasm/blend_bitmaps.c'; then $(CYGPATH_W) 'checkasm/blend_bitmaps.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/blend_bitmaps.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Tpo checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/blend_bitmaps.c' object='checkasm/checkasm-blend_bitmaps.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(compare_compare_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o compare/compare-compare.obj `if test -f 'compare/compare.c'; then $(CYGPATH_W) 'compare/compare.c'; else $(CYGPATH_W) '$(srcdir)/compare/compare.c'; fi`
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-blend_bitmaps.obj `if test -f 'checkasm/blend_bitmaps.c'; then $(CYGPATH_W) 'checkasm/blend_bitmaps.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/blend_bitmaps.c'; fi`
+
+checkasm/checkasm-be_blur.o: checkasm/be_blur.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-be_blur.o -MD -MP -MF checkasm/$(DEPDIR)/checkasm-be_blur.Tpo -c -o checkasm/checkasm-be_blur.o `test -f 'checkasm/be_blur.c' || echo '$(srcdir)/'`checkasm/be_blur.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-be_blur.Tpo checkasm/$(DEPDIR)/checkasm-be_blur.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/be_blur.c' object='checkasm/checkasm-be_blur.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-be_blur.o `test -f 'checkasm/be_blur.c' || echo '$(srcdir)/'`checkasm/be_blur.c
+
+checkasm/checkasm-be_blur.obj: checkasm/be_blur.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-be_blur.obj -MD -MP -MF checkasm/$(DEPDIR)/checkasm-be_blur.Tpo -c -o checkasm/checkasm-be_blur.obj `if test -f 'checkasm/be_blur.c'; then $(CYGPATH_W) 'checkasm/be_blur.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/be_blur.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-be_blur.Tpo checkasm/$(DEPDIR)/checkasm-be_blur.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/be_blur.c' object='checkasm/checkasm-be_blur.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-be_blur.obj `if test -f 'checkasm/be_blur.c'; then $(CYGPATH_W) 'checkasm/be_blur.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/be_blur.c'; fi`
+
+checkasm/checkasm-blur.o: checkasm/blur.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-blur.o -MD -MP -MF checkasm/$(DEPDIR)/checkasm-blur.Tpo -c -o checkasm/checkasm-blur.o `test -f 'checkasm/blur.c' || echo '$(srcdir)/'`checkasm/blur.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-blur.Tpo checkasm/$(DEPDIR)/checkasm-blur.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/blur.c' object='checkasm/checkasm-blur.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-blur.o `test -f 'checkasm/blur.c' || echo '$(srcdir)/'`checkasm/blur.c
+
+checkasm/checkasm-blur.obj: checkasm/blur.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-blur.obj -MD -MP -MF checkasm/$(DEPDIR)/checkasm-blur.Tpo -c -o checkasm/checkasm-blur.obj `if test -f 'checkasm/blur.c'; then $(CYGPATH_W) 'checkasm/blur.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/blur.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-blur.Tpo checkasm/$(DEPDIR)/checkasm-blur.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/blur.c' object='checkasm/checkasm-blur.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-blur.obj `if test -f 'checkasm/blur.c'; then $(CYGPATH_W) 'checkasm/blur.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/blur.c'; fi`
+
+checkasm/checkasm-checkasm.o: checkasm/checkasm.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-checkasm.o -MD -MP -MF checkasm/$(DEPDIR)/checkasm-checkasm.Tpo -c -o checkasm/checkasm-checkasm.o `test -f 'checkasm/checkasm.c' || echo '$(srcdir)/'`checkasm/checkasm.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-checkasm.Tpo checkasm/$(DEPDIR)/checkasm-checkasm.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/checkasm.c' object='checkasm/checkasm-checkasm.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-checkasm.o `test -f 'checkasm/checkasm.c' || echo '$(srcdir)/'`checkasm/checkasm.c
+
+checkasm/checkasm-checkasm.obj: checkasm/checkasm.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT checkasm/checkasm-checkasm.obj -MD -MP -MF checkasm/$(DEPDIR)/checkasm-checkasm.Tpo -c -o checkasm/checkasm-checkasm.obj `if test -f 'checkasm/checkasm.c'; then $(CYGPATH_W) 'checkasm/checkasm.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/checkasm.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) checkasm/$(DEPDIR)/checkasm-checkasm.Tpo checkasm/$(DEPDIR)/checkasm-checkasm.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='checkasm/checkasm.c' object='checkasm/checkasm-checkasm.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(checkasm_checkasm_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o checkasm/checkasm-checkasm.obj `if test -f 'checkasm/checkasm.c'; then $(CYGPATH_W) 'checkasm/checkasm.c'; else $(CYGPATH_W) '$(srcdir)/checkasm/checkasm.c'; fi`
 
 fuzz/fuzz-fuzz.o: fuzz/fuzz.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(fuzz_fuzz_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT fuzz/fuzz-fuzz.o -MD -MP -MF fuzz/$(DEPDIR)/fuzz-fuzz.Tpo -c -o fuzz/fuzz-fuzz.o `test -f 'fuzz/fuzz.c' || echo '$(srcdir)/'`fuzz/fuzz.c
@@ -889,42 +1356,17 @@ fuzz/fuzz-fuzz.obj: fuzz/fuzz.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(fuzz_fuzz_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o fuzz/fuzz-fuzz.obj `if test -f 'fuzz/fuzz.c'; then $(CYGPATH_W) 'fuzz/fuzz.c'; else $(CYGPATH_W) '$(srcdir)/fuzz/fuzz.c'; fi`
 
-profile/profile-profile.o: profile/profile.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(profile_profile_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT profile/profile-profile.o -MD -MP -MF profile/$(DEPDIR)/profile-profile.Tpo -c -o profile/profile-profile.o `test -f 'profile/profile.c' || echo '$(srcdir)/'`profile/profile.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) profile/$(DEPDIR)/profile-profile.Tpo profile/$(DEPDIR)/profile-profile.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='profile/profile.c' object='profile/profile-profile.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(profile_profile_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o profile/profile-profile.o `test -f 'profile/profile.c' || echo '$(srcdir)/'`profile/profile.c
-
-profile/profile-profile.obj: profile/profile.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(profile_profile_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT profile/profile-profile.obj -MD -MP -MF profile/$(DEPDIR)/profile-profile.Tpo -c -o profile/profile-profile.obj `if test -f 'profile/profile.c'; then $(CYGPATH_W) 'profile/profile.c'; else $(CYGPATH_W) '$(srcdir)/profile/profile.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) profile/$(DEPDIR)/profile-profile.Tpo profile/$(DEPDIR)/profile-profile.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='profile/profile.c' object='profile/profile-profile.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(profile_profile_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o profile/profile-profile.obj `if test -f 'profile/profile.c'; then $(CYGPATH_W) 'profile/profile.c'; else $(CYGPATH_W) '$(srcdir)/profile/profile.c'; fi`
-
-test/test-test.o: test/test.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_test_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test/test-test.o -MD -MP -MF test/$(DEPDIR)/test-test.Tpo -c -o test/test-test.o `test -f 'test/test.c' || echo '$(srcdir)/'`test/test.c
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) test/$(DEPDIR)/test-test.Tpo test/$(DEPDIR)/test-test.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='test/test.c' object='test/test-test.o' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_test_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test/test-test.o `test -f 'test/test.c' || echo '$(srcdir)/'`test/test.c
-
-test/test-test.obj: test/test.c
-@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_test_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT test/test-test.obj -MD -MP -MF test/$(DEPDIR)/test-test.Tpo -c -o test/test-test.obj `if test -f 'test/test.c'; then $(CYGPATH_W) 'test/test.c'; else $(CYGPATH_W) '$(srcdir)/test/test.c'; fi`
-@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) test/$(DEPDIR)/test-test.Tpo test/$(DEPDIR)/test-test.Po
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='test/test.c' object='test/test-test.obj' libtool=no @AMDEPBACKSLASH@
-@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
-@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(test_test_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o test/test-test.obj `if test -f 'test/test.c'; then $(CYGPATH_W) 'test/test.c'; else $(CYGPATH_W) '$(srcdir)/test/test.c'; fi`
-
 mostlyclean-libtool:
 	-rm -f *.lo
 
 clean-libtool:
 	-rm -rf .libs _libs
+	-rm -rf checkasm/.libs checkasm/_libs
 	-rm -rf compare/.libs compare/_libs
 	-rm -rf fuzz/.libs fuzz/_libs
 	-rm -rf libass/.libs libass/_libs
+	-rm -rf libass/aarch64/.libs libass/aarch64/_libs
+	-rm -rf libass/c/.libs libass/c/_libs
 	-rm -rf libass/x86/.libs libass/x86/_libs
 	-rm -rf profile/.libs profile/_libs
 	-rm -rf test/.libs test/_libs
@@ -1032,6 +1474,169 @@ cscopelist-am: $(am__tagged_files)
 distclean-tags:
 	-rm -f TAGS ID GTAGS GRTAGS GSYMS GPATH tags
 	-rm -f cscope.out cscope.in.out cscope.po.out cscope.files
+
+# Recover from deleted '.trs' file; this should ensure that
+# "rm -f foo.log; make foo.trs" re-run 'foo.test', and re-create
+# both 'foo.log' and 'foo.trs'.  Break the recipe in two subshells
+# to avoid problems with "make -n".
+.log.trs:
+	rm -f $< $@
+	$(MAKE) $(AM_MAKEFLAGS) $<
+
+# Leading 'am--fnord' is there to ensure the list of targets does not
+# expand to empty, as could happen e.g. with make check TESTS=''.
+am--fnord $(TEST_LOGS) $(TEST_LOGS:.log=.trs): $(am__force_recheck)
+am--force-recheck:
+	@:
+
+$(TEST_SUITE_LOG): $(TEST_LOGS)
+	@$(am__set_TESTS_bases); \
+	am__f_ok () { test -f "$$1" && test -r "$$1"; }; \
+	redo_bases=`for i in $$bases; do \
+	              am__f_ok $$i.trs && am__f_ok $$i.log || echo $$i; \
+	            done`; \
+	if test -n "$$redo_bases"; then \
+	  redo_logs=`for i in $$redo_bases; do echo $$i.log; done`; \
+	  redo_results=`for i in $$redo_bases; do echo $$i.trs; done`; \
+	  if $(am__make_dryrun); then :; else \
+	    rm -f $$redo_logs && rm -f $$redo_results || exit 1; \
+	  fi; \
+	fi; \
+	if test -n "$$am__remaking_logs"; then \
+	  echo "fatal: making $(TEST_SUITE_LOG): possible infinite" \
+	       "recursion detected" >&2; \
+	elif test -n "$$redo_logs"; then \
+	  am__remaking_logs=yes $(MAKE) $(AM_MAKEFLAGS) $$redo_logs; \
+	fi; \
+	if $(am__make_dryrun); then :; else \
+	  st=0;  \
+	  errmsg="fatal: making $(TEST_SUITE_LOG): failed to create"; \
+	  for i in $$redo_bases; do \
+	    test -f $$i.trs && test -r $$i.trs \
+	      || { echo "$$errmsg $$i.trs" >&2; st=1; }; \
+	    test -f $$i.log && test -r $$i.log \
+	      || { echo "$$errmsg $$i.log" >&2; st=1; }; \
+	  done; \
+	  test $$st -eq 0 || exit 1; \
+	fi
+	@$(am__sh_e_setup); $(am__tty_colors); $(am__set_TESTS_bases); \
+	ws='[ 	]'; \
+	results=`for b in $$bases; do echo $$b.trs; done`; \
+	test -n "$$results" || results=/dev/null; \
+	all=`  grep "^$$ws*:test-result:"           $$results | wc -l`; \
+	pass=` grep "^$$ws*:test-result:$$ws*PASS"  $$results | wc -l`; \
+	fail=` grep "^$$ws*:test-result:$$ws*FAIL"  $$results | wc -l`; \
+	skip=` grep "^$$ws*:test-result:$$ws*SKIP"  $$results | wc -l`; \
+	xfail=`grep "^$$ws*:test-result:$$ws*XFAIL" $$results | wc -l`; \
+	xpass=`grep "^$$ws*:test-result:$$ws*XPASS" $$results | wc -l`; \
+	error=`grep "^$$ws*:test-result:$$ws*ERROR" $$results | wc -l`; \
+	if test `expr $$fail + $$xpass + $$error` -eq 0; then \
+	  success=true; \
+	else \
+	  success=false; \
+	fi; \
+	br='==================='; br=$$br$$br$$br$$br; \
+	result_count () \
+	{ \
+	    if test x"$$1" = x"--maybe-color"; then \
+	      maybe_colorize=yes; \
+	    elif test x"$$1" = x"--no-color"; then \
+	      maybe_colorize=no; \
+	    else \
+	      echo "$@: invalid 'result_count' usage" >&2; exit 4; \
+	    fi; \
+	    shift; \
+	    desc=$$1 count=$$2; \
+	    if test $$maybe_colorize = yes && test $$count -gt 0; then \
+	      color_start=$$3 color_end=$$std; \
+	    else \
+	      color_start= color_end=; \
+	    fi; \
+	    echo "$${color_start}# $$desc $$count$${color_end}"; \
+	}; \
+	create_testsuite_report () \
+	{ \
+	  result_count $$1 "TOTAL:" $$all   "$$brg"; \
+	  result_count $$1 "PASS: " $$pass  "$$grn"; \
+	  result_count $$1 "SKIP: " $$skip  "$$blu"; \
+	  result_count $$1 "XFAIL:" $$xfail "$$lgn"; \
+	  result_count $$1 "FAIL: " $$fail  "$$red"; \
+	  result_count $$1 "XPASS:" $$xpass "$$red"; \
+	  result_count $$1 "ERROR:" $$error "$$mgn"; \
+	}; \
+	{								\
+	  echo "$(PACKAGE_STRING): $(subdir)/$(TEST_SUITE_LOG)" |	\
+	    $(am__rst_title);						\
+	  create_testsuite_report --no-color;				\
+	  echo;								\
+	  echo ".. contents:: :depth: 2";				\
+	  echo;								\
+	  for b in $$bases; do echo $$b; done				\
+	    | $(am__create_global_log);					\
+	} >$(TEST_SUITE_LOG).tmp || exit 1;				\
+	mv $(TEST_SUITE_LOG).tmp $(TEST_SUITE_LOG);			\
+	if $$success; then						\
+	  col="$$grn";							\
+	 else								\
+	  col="$$red";							\
+	  test x"$$VERBOSE" = x || cat $(TEST_SUITE_LOG);		\
+	fi;								\
+	echo "$${col}$$br$${std}"; 					\
+	echo "$${col}Testsuite summary"$(AM_TESTSUITE_SUMMARY_HEADER)"$${std}";	\
+	echo "$${col}$$br$${std}"; 					\
+	create_testsuite_report --maybe-color;				\
+	echo "$$col$$br$$std";						\
+	if $$success; then :; else					\
+	  echo "$${col}See $(subdir)/$(TEST_SUITE_LOG)$${std}";		\
+	  if test -n "$(PACKAGE_BUGREPORT)"; then			\
+	    echo "$${col}Please report to $(PACKAGE_BUGREPORT)$${std}";	\
+	  fi;								\
+	  echo "$$col$$br$$std";					\
+	fi;								\
+	$$success || exit 1
+
+check-TESTS: $(check_PROGRAMS)
+	@list='$(RECHECK_LOGS)';           test -z "$$list" || rm -f $$list
+	@list='$(RECHECK_LOGS:.log=.trs)'; test -z "$$list" || rm -f $$list
+	@test -z "$(TEST_SUITE_LOG)" || rm -f $(TEST_SUITE_LOG)
+	@set +e; $(am__set_TESTS_bases); \
+	log_list=`for i in $$bases; do echo $$i.log; done`; \
+	trs_list=`for i in $$bases; do echo $$i.trs; done`; \
+	log_list=`echo $$log_list`; trs_list=`echo $$trs_list`; \
+	$(MAKE) $(AM_MAKEFLAGS) $(TEST_SUITE_LOG) TEST_LOGS="$$log_list"; \
+	exit $$?;
+recheck: all $(check_PROGRAMS)
+	@test -z "$(TEST_SUITE_LOG)" || rm -f $(TEST_SUITE_LOG)
+	@set +e; $(am__set_TESTS_bases); \
+	bases=`for i in $$bases; do echo $$i; done \
+	         | $(am__list_recheck_tests)` || exit 1; \
+	log_list=`for i in $$bases; do echo $$i.log; done`; \
+	log_list=`echo $$log_list`; \
+	$(MAKE) $(AM_MAKEFLAGS) $(TEST_SUITE_LOG) \
+	        am__force_recheck=am--force-recheck \
+	        TEST_LOGS="$$log_list"; \
+	exit $$?
+checkasm/checkasm.log: checkasm/checkasm$(EXEEXT)
+	@p='checkasm/checkasm$(EXEEXT)'; \
+	b='checkasm/checkasm'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+.test.log:
+	@p='$<'; \
+	$(am__set_b); \
+	$(am__check_pre) $(TEST_LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_TEST_LOG_DRIVER_FLAGS) $(TEST_LOG_DRIVER_FLAGS) -- $(TEST_LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
+@am__EXEEXT_TRUE@.test$(EXEEXT).log:
+@am__EXEEXT_TRUE@	@p='$<'; \
+@am__EXEEXT_TRUE@	$(am__set_b); \
+@am__EXEEXT_TRUE@	$(am__check_pre) $(TEST_LOG_DRIVER) --test-name "$$f" \
+@am__EXEEXT_TRUE@	--log-file $$b.log --trs-file $$b.trs \
+@am__EXEEXT_TRUE@	$(am__common_driver_flags) $(AM_TEST_LOG_DRIVER_FLAGS) $(TEST_LOG_DRIVER_FLAGS) -- $(TEST_LOG_COMPILE) \
+@am__EXEEXT_TRUE@	"$$tst" $(AM_TESTS_FD_REDIRECT)
 distdir: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) distdir-am
 
@@ -1205,9 +1810,13 @@ distcleancheck: distclean
 	       $(distcleancheck_listfiles) ; \
 	       exit 1; } >&2
 check-am: all-am
+	$(MAKE) $(AM_MAKEFLAGS) $(check_PROGRAMS)
+	$(MAKE) $(AM_MAKEFLAGS) check-TESTS
 check: check-am
 all-am: Makefile $(PROGRAMS) $(LTLIBRARIES) $(DATA) $(HEADERS) \
 		config.h
+install-checkPROGRAMS: install-libLTLIBRARIES
+
 installdirs:
 	for dir in "$(DESTDIR)$(libdir)" "$(DESTDIR)$(pkgconfigdir)" "$(DESTDIR)$(assheadersdir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
@@ -1232,18 +1841,31 @@ install-strip:
 	    "INSTALL_PROGRAM_ENV=STRIPPROG='$(STRIP)'" install; \
 	fi
 mostlyclean-generic:
+	-test -z "$(TEST_LOGS)" || rm -f $(TEST_LOGS)
+	-test -z "$(TEST_LOGS:.log=.trs)" || rm -f $(TEST_LOGS:.log=.trs)
+	-test -z "$(TEST_SUITE_LOG)" || rm -f $(TEST_SUITE_LOG)
 
 clean-generic:
 
 distclean-generic:
 	-test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
 	-test . = "$(srcdir)" || test -z "$(CONFIG_CLEAN_VPATH_FILES)" || rm -f $(CONFIG_CLEAN_VPATH_FILES)
+	-rm -f checkasm/$(DEPDIR)/$(am__dirstamp)
+	-rm -f checkasm/$(am__dirstamp)
+	-rm -f checkasm/arm/$(DEPDIR)/$(am__dirstamp)
+	-rm -f checkasm/arm/$(am__dirstamp)
+	-rm -f checkasm/x86/$(DEPDIR)/$(am__dirstamp)
+	-rm -f checkasm/x86/$(am__dirstamp)
 	-rm -f compare/$(DEPDIR)/$(am__dirstamp)
 	-rm -f compare/$(am__dirstamp)
 	-rm -f fuzz/$(DEPDIR)/$(am__dirstamp)
 	-rm -f fuzz/$(am__dirstamp)
 	-rm -f libass/$(DEPDIR)/$(am__dirstamp)
 	-rm -f libass/$(am__dirstamp)
+	-rm -f libass/aarch64/$(DEPDIR)/$(am__dirstamp)
+	-rm -f libass/aarch64/$(am__dirstamp)
+	-rm -f libass/c/$(DEPDIR)/$(am__dirstamp)
+	-rm -f libass/c/$(am__dirstamp)
 	-rm -f libass/x86/$(DEPDIR)/$(am__dirstamp)
 	-rm -f libass/x86/$(am__dirstamp)
 	-rm -f profile/$(DEPDIR)/$(am__dirstamp)
@@ -1256,16 +1878,24 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-am
 
-clean-am: clean-generic clean-libLTLIBRARIES clean-libtool \
-	clean-noinstPROGRAMS mostlyclean-am
+clean-am: clean-checkPROGRAMS clean-generic clean-libLTLIBRARIES \
+	clean-libtool clean-noinstLTLIBRARIES clean-noinstPROGRAMS \
+	mostlyclean-am
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
-		-rm -f compare/$(DEPDIR)/compare-compare.Po
-	-rm -f compare/$(DEPDIR)/compare-image.Po
+		-rm -f checkasm/$(DEPDIR)/checkasm-be_blur.Po
+	-rm -f checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Po
+	-rm -f checkasm/$(DEPDIR)/checkasm-blur.Po
+	-rm -f checkasm/$(DEPDIR)/checkasm-checkasm.Po
+	-rm -f checkasm/$(DEPDIR)/checkasm-rasterizer.Po
+	-rm -f checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Po
+	-rm -f compare/$(DEPDIR)/compare.Po
+	-rm -f compare/$(DEPDIR)/image.Po
 	-rm -f fuzz/$(DEPDIR)/fuzz-fuzz.Po
 	-rm -f libass/$(DEPDIR)/ass.Plo
 	-rm -f libass/$(DEPDIR)/ass_bitmap.Plo
+	-rm -f libass/$(DEPDIR)/ass_bitmap_engine.Plo
 	-rm -f libass/$(DEPDIR)/ass_blur.Plo
 	-rm -f libass/$(DEPDIR)/ass_cache.Plo
 	-rm -f libass/$(DEPDIR)/ass_coretext.Plo
@@ -1279,15 +1909,23 @@ distclean: distclean-am
 	-rm -f libass/$(DEPDIR)/ass_outline.Plo
 	-rm -f libass/$(DEPDIR)/ass_parse.Plo
 	-rm -f libass/$(DEPDIR)/ass_rasterizer.Plo
-	-rm -f libass/$(DEPDIR)/ass_rasterizer_c.Plo
 	-rm -f libass/$(DEPDIR)/ass_render.Plo
 	-rm -f libass/$(DEPDIR)/ass_render_api.Plo
 	-rm -f libass/$(DEPDIR)/ass_shaper.Plo
 	-rm -f libass/$(DEPDIR)/ass_string.Plo
 	-rm -f libass/$(DEPDIR)/ass_strtod.Plo
 	-rm -f libass/$(DEPDIR)/ass_utils.Plo
-	-rm -f profile/$(DEPDIR)/profile-profile.Po
-	-rm -f test/$(DEPDIR)/test-test.Po
+	-rm -f libass/aarch64/$(DEPDIR)/asm.Plo
+	-rm -f libass/aarch64/$(DEPDIR)/be_blur.Plo
+	-rm -f libass/aarch64/$(DEPDIR)/blend_bitmaps.Plo
+	-rm -f libass/aarch64/$(DEPDIR)/blur.Plo
+	-rm -f libass/aarch64/$(DEPDIR)/rasterizer.Plo
+	-rm -f libass/c/$(DEPDIR)/c_be_blur.Plo
+	-rm -f libass/c/$(DEPDIR)/c_blend_bitmaps.Plo
+	-rm -f libass/c/$(DEPDIR)/c_blur.Plo
+	-rm -f libass/c/$(DEPDIR)/c_rasterizer.Plo
+	-rm -f profile/$(DEPDIR)/profile.Po
+	-rm -f test/$(DEPDIR)/test.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-hdr distclean-libtool distclean-tags
@@ -1335,11 +1973,18 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
-		-rm -f compare/$(DEPDIR)/compare-compare.Po
-	-rm -f compare/$(DEPDIR)/compare-image.Po
+		-rm -f checkasm/$(DEPDIR)/checkasm-be_blur.Po
+	-rm -f checkasm/$(DEPDIR)/checkasm-blend_bitmaps.Po
+	-rm -f checkasm/$(DEPDIR)/checkasm-blur.Po
+	-rm -f checkasm/$(DEPDIR)/checkasm-checkasm.Po
+	-rm -f checkasm/$(DEPDIR)/checkasm-rasterizer.Po
+	-rm -f checkasm/arm/$(DEPDIR)/checkasm-checkasm_64.Po
+	-rm -f compare/$(DEPDIR)/compare.Po
+	-rm -f compare/$(DEPDIR)/image.Po
 	-rm -f fuzz/$(DEPDIR)/fuzz-fuzz.Po
 	-rm -f libass/$(DEPDIR)/ass.Plo
 	-rm -f libass/$(DEPDIR)/ass_bitmap.Plo
+	-rm -f libass/$(DEPDIR)/ass_bitmap_engine.Plo
 	-rm -f libass/$(DEPDIR)/ass_blur.Plo
 	-rm -f libass/$(DEPDIR)/ass_cache.Plo
 	-rm -f libass/$(DEPDIR)/ass_coretext.Plo
@@ -1353,15 +1998,23 @@ maintainer-clean: maintainer-clean-am
 	-rm -f libass/$(DEPDIR)/ass_outline.Plo
 	-rm -f libass/$(DEPDIR)/ass_parse.Plo
 	-rm -f libass/$(DEPDIR)/ass_rasterizer.Plo
-	-rm -f libass/$(DEPDIR)/ass_rasterizer_c.Plo
 	-rm -f libass/$(DEPDIR)/ass_render.Plo
 	-rm -f libass/$(DEPDIR)/ass_render_api.Plo
 	-rm -f libass/$(DEPDIR)/ass_shaper.Plo
 	-rm -f libass/$(DEPDIR)/ass_string.Plo
 	-rm -f libass/$(DEPDIR)/ass_strtod.Plo
 	-rm -f libass/$(DEPDIR)/ass_utils.Plo
-	-rm -f profile/$(DEPDIR)/profile-profile.Po
-	-rm -f test/$(DEPDIR)/test-test.Po
+	-rm -f libass/aarch64/$(DEPDIR)/asm.Plo
+	-rm -f libass/aarch64/$(DEPDIR)/be_blur.Plo
+	-rm -f libass/aarch64/$(DEPDIR)/blend_bitmaps.Plo
+	-rm -f libass/aarch64/$(DEPDIR)/blur.Plo
+	-rm -f libass/aarch64/$(DEPDIR)/rasterizer.Plo
+	-rm -f libass/c/$(DEPDIR)/c_be_blur.Plo
+	-rm -f libass/c/$(DEPDIR)/c_blend_bitmaps.Plo
+	-rm -f libass/c/$(DEPDIR)/c_blur.Plo
+	-rm -f libass/c/$(DEPDIR)/c_rasterizer.Plo
+	-rm -f profile/$(DEPDIR)/profile.Po
+	-rm -f test/$(DEPDIR)/test.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 
@@ -1381,26 +2034,27 @@ ps-am:
 uninstall-am: uninstall-dist_assheadersHEADERS \
 	uninstall-libLTLIBRARIES uninstall-pkgconfigDATA
 
-.MAKE: all install-am install-strip
+.MAKE: all check-am install-am install-strip
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles am--refresh check \
-	check-am clean clean-cscope clean-generic clean-libLTLIBRARIES \
-	clean-libtool clean-noinstPROGRAMS cscope cscopelist-am ctags \
-	ctags-am dist dist-all dist-bzip2 dist-gzip dist-lzip \
-	dist-shar dist-tarZ dist-xz dist-zip dist-zstd distcheck \
-	distclean distclean-compile distclean-generic distclean-hdr \
-	distclean-libtool distclean-tags distcleancheck distdir \
-	distuninstallcheck dvi dvi-am html html-am info info-am \
-	install install-am install-data install-data-am \
-	install-dist_assheadersHEADERS install-dvi install-dvi-am \
-	install-exec install-exec-am install-html install-html-am \
-	install-info install-info-am install-libLTLIBRARIES \
-	install-man install-pdf install-pdf-am install-pkgconfigDATA \
-	install-ps install-ps-am install-strip installcheck \
-	installcheck-am installdirs maintainer-clean \
+	check-TESTS check-am clean clean-checkPROGRAMS clean-cscope \
+	clean-generic clean-libLTLIBRARIES clean-libtool \
+	clean-noinstLTLIBRARIES clean-noinstPROGRAMS cscope \
+	cscopelist-am ctags ctags-am dist dist-all dist-bzip2 \
+	dist-gzip dist-lzip dist-shar dist-tarZ dist-xz dist-zip \
+	dist-zstd distcheck distclean distclean-compile \
+	distclean-generic distclean-hdr distclean-libtool \
+	distclean-tags distcleancheck distdir distuninstallcheck dvi \
+	dvi-am html html-am info info-am install install-am \
+	install-data install-data-am install-dist_assheadersHEADERS \
+	install-dvi install-dvi-am install-exec install-exec-am \
+	install-html install-html-am install-info install-info-am \
+	install-libLTLIBRARIES install-man install-pdf install-pdf-am \
+	install-pkgconfigDATA install-ps install-ps-am install-strip \
+	installcheck installcheck-am installdirs maintainer-clean \
 	maintainer-clean-generic mostlyclean mostlyclean-compile \
 	mostlyclean-generic mostlyclean-libtool pdf pdf-am ps ps-am \
-	tags tags-am uninstall uninstall-am \
+	recheck tags tags-am uninstall uninstall-am \
 	uninstall-dist_assheadersHEADERS uninstall-libLTLIBRARIES \
 	uninstall-pkgconfigDATA
 
@@ -1418,6 +2072,16 @@ uninstall-am: uninstall-dist_assheadersHEADERS \
 @ENABLE_FUZZ_TRUE@		-Wl,-Bstatic \
 @ENABLE_FUZZ_TRUE@		$$(pkg-config --static --libs $(srcdir)/libass.pc | sed -e 's/-lm //g' -e 's/-lass //g') \
 @ENABLE_FUZZ_TRUE@		-Wl,-Bdynamic
+@ENABLE_CHECKASM_TRUE@bench: run-checkasm-bench
+
+.asm.o:
+	$(nasm_verbose)$(AS) $(ASFLAGS) -I$(top_srcdir)/libass/ -o $@ $<
+
+run-checkasm: checkasm/checkasm$(EXEEXT)
+	checkasm/checkasm$(EXEEXT)
+
+run-checkasm-bench: checkasm/checkasm$(EXEEXT)
+	checkasm/checkasm$(EXEEXT) --bench
 
 # Tests
 @ENABLE_FUZZ_TRUE@check: check-art-fuzz

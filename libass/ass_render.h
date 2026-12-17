@@ -210,7 +210,7 @@ typedef struct {
 // Values like current font face, color, screen position, clipping and so on are stored here.
 struct render_context {
     ASS_Renderer *renderer;
-    TextInfo *text_info;
+    TextInfo text_info;
     ASS_Shaper *shaper;
     RasterizerData rasterizer;
 
@@ -303,6 +303,7 @@ typedef struct {
     Cache *outline_cache;
     Cache *bitmap_cache;
     Cache *composite_cache;
+    Cache *face_size_metrics_cache;
     Cache *metrics_cache;
     size_t glyph_max;
     size_t bitmap_max_size;
@@ -334,10 +335,9 @@ struct ass_renderer {
     double par_scale_x;        // x scale applied to all glyphs to preserve text aspect ratio
 
     RenderContext state;
-    TextInfo text_info;
     CacheStore cache;
 
-    const BitmapEngine *engine;
+    BitmapEngine engine;
 
     ASS_Style user_override_style;
 };
