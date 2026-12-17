@@ -1,8 +1,45 @@
-libass (1:0.17.1-1deepin1) unstable; urgency=medium
+libass (1:0.17.3-1+deb13u1) trixie; urgency=medium
 
-  * Rebuild with LTO enabled (dpkg vendor feature optimize/lto).
+  [ Oneric ]
+  * Backport security fixes from 0.15.5 to 0.17.3
+    - Out-of-bounds read and write in wrap_lines_measure (GHSA-pjjp-65r7-ppgm)
 
- -- tunaichao <tunaichao@uniontech.com>  Mon, 21 Sep 2026 15:09:41 +0800
+ -- Sebastian Ramacher <sramacher@debian.org>  Wed, 24 Jun 2026 19:36:02 +0200
+
+libass (1:0.17.3-1) unstable; urgency=medium
+
+  * New upstream version 0.17.3
+    - Fix regression with font selection (Closes: #1074079)
+  * debian/libass9.symbols: Add new symbols
+
+ -- Sebastian Ramacher <sramacher@debian.org>  Thu, 04 Jul 2024 19:58:16 +0200
+
+libass (1:0.17.2-2) unstable; urgency=medium
+
+  * debian/libass9.symbols: Add Build-Depends-Package
+
+ -- Sebastian Ramacher <sramacher@debian.org>  Wed, 22 May 2024 23:35:53 +0200
+
+libass (1:0.17.2-1) unstable; urgency=medium
+
+  [ Oneric ]
+  * Add full licence text for Unlicense
+
+  [ Sebastian Ramacher ]
+  * New upstream version 0.17.2
+  * debian/control: Bump Standards-Version
+  * debian/copyright: Update copyright info
+
+ -- Sebastian Ramacher <sramacher@debian.org>  Wed, 22 May 2024 23:30:37 +0200
+
+libass (1:0.17.1-2) unstable; urgency=medium
+
+  [ Oneric ]
+  * Revert "Revert "Add libunibreak-dev to Build-Depends""
+  * Drop superfluous pgpsigurlmangle from uscan options
+  * Update copyright info
+
+ -- Sebastian Ramacher <sramacher@debian.org>  Sat, 02 Dec 2023 12:52:24 +0100
 
 libass (1:0.17.1-1) unstable; urgency=medium
 
